@@ -1,0 +1,315 @@
+﻿<Window x:Class="FastSearch.App.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:svg="http://sharpvectors.codeplex.com/svgc/"
+        mc:Ignorable="d"
+        Title="FastSearch"
+        Width="1200"
+        Height="760"
+        MinWidth="920"
+        MinHeight="580"
+        Background="{StaticResource Brush.AppBackground}"
+        FontFamily="Segoe UI"
+        PreviewKeyDown="Window_OnPreviewKeyDown">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Style="{StaticResource CardBorderStyle}"
+                Padding="10"
+                Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <svg:SvgViewbox Width="26"
+                                    Height="26"
+                                    Margin="0,0,10,0"
+                                    Source="pack://application:,,,/Assets/Icons/app-logo.svg" />
+                    <StackPanel>
+                        <TextBlock Text="FastSearch"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource Brush.TextPrimary}" />
+                        <TextBlock Text="Local instant file search under user permission"
+                                   FontSize="11"
+                                   Foreground="{StaticResource Brush.TextMuted}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Style="{StaticResource BadgeBorderStyle}" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <svg:SvgViewbox Width="14"
+                                            Height="14"
+                                            Margin="0,0,5,0"
+                                            Source="pack://application:,,,/Assets/Icons/keyboard.svg" />
+                            <TextBlock Text="Ctrl+L" Style="{StaticResource BadgeTextStyle}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource BadgeBorderStyle}" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <svg:SvgViewbox Width="14"
+                                            Height="14"
+                                            Margin="0,0,5,0"
+                                            Source="pack://application:,,,/Assets/Icons/status-pulse.svg" />
+                            <TextBlock>
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource BadgeTextStyle}">
+                                        <Setter Property="Text" Value="索引空闲" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsIndexing}" Value="True">
+                                                <Setter Property="Text" Value="索引中" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource BadgeBorderStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="已索引 " Style="{StaticResource BadgeTextStyle}" />
+                            <TextBlock Text="{Binding IndexedCount, StringFormat={}{0:N0}}"
+                                       Style="{StaticResource BadgeTextStyle}"
+                                       FontWeight="Bold" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1"
+                Style="{StaticResource CardBorderStyle}"
+                Padding="10"
+                Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0"
+                        Margin="0,0,8,0"
+                        BorderBrush="#CCD6E5"
+                        BorderThickness="1"
+                        CornerRadius="7"
+                        Background="#F9FBFE"
+                        Padding="8,2">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <svg:SvgViewbox Width="15"
+                                        Height="15"
+                                        VerticalAlignment="Center"
+                                        Margin="0,0,8,0"
+                                        Source="pack://application:,,,/Assets/Icons/search.svg" />
+                        <TextBox x:Name="SearchTextBox"
+                                 Grid.Column="1"
+                                 Style="{StaticResource InputTextBoxStyle}"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 Padding="0"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+                </Border>
+
+                <Button Grid.Column="1"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding SearchNowCommand}"
+                        Margin="0,0,8,0"
+                        Content="搜索" />
+
+                <Button Grid.Column="2"
+                        Style="{StaticResource GhostButtonStyle}"
+                        Command="{Binding ClearFiltersCommand}"
+                        Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal">
+                        <svg:SvgViewbox Width="14"
+                                        Height="14"
+                                        Margin="0,0,5,0"
+                                        Source="pack://application:,,,/Assets/Icons/clear-filter.svg" />
+                        <TextBlock Text="清空过滤" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Column="3"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding StartFullScanCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <svg:SvgViewbox Width="14"
+                                        Height="14"
+                                        Margin="0,0,5,0"
+                                        Source="pack://application:,,,/Assets/Icons/reindex.svg" />
+                        <TextBlock Text="重建索引" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2"
+                Style="{StaticResource CardBorderStyle}"
+                Padding="10"
+                Margin="0,0,0,8">
+            <UniformGrid Columns="4">
+                <StackPanel Margin="0,0,8,0">
+                    <TextBlock Text="扩展名" Style="{StaticResource FilterLabelStyle}" />
+                    <TextBox Style="{StaticResource InputTextBoxStyle}"
+                             Text="{Binding ExtensionFilter, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <StackPanel Margin="0,0,8,0">
+                    <TextBlock Text="根路径" Style="{StaticResource FilterLabelStyle}" />
+                    <TextBox Style="{StaticResource InputTextBoxStyle}"
+                             Text="{Binding RootPathFilter, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <StackPanel Margin="0,0,8,0">
+                    <TextBlock Text="最小大小(MB)" Style="{StaticResource FilterLabelStyle}" />
+                    <TextBox Style="{StaticResource InputTextBoxStyle}"
+                             Text="{Binding MinSizeMb, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <StackPanel>
+                    <TextBlock Text="最大大小(MB)" Style="{StaticResource FilterLabelStyle}" />
+                    <TextBox Style="{StaticResource InputTextBoxStyle}"
+                             Text="{Binding MaxSizeMb, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+            </UniformGrid>
+        </Border>
+
+        <Border Grid.Row="3"
+                Style="{StaticResource CardBorderStyle}"
+                Padding="0"
+                Margin="0,0,0,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" Margin="10,8,10,6">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                        <Button Style="{StaticResource GhostButtonStyle}"
+                                Command="{Binding OpenSelectedFileCommand}"
+                                Margin="0,0,6,0">
+                            <StackPanel Orientation="Horizontal">
+                                <svg:SvgViewbox Width="14"
+                                                Height="14"
+                                                Margin="0,0,5,0"
+                                                Source="pack://application:,,,/Assets/Icons/open-file.svg" />
+                                <TextBlock Text="打开文件" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource GhostButtonStyle}"
+                                Command="{Binding OpenContainingFolderCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <svg:SvgViewbox Width="14"
+                                                Height="14"
+                                                Margin="0,0,5,0"
+                                                Source="pack://application:,,,/Assets/Icons/open-folder.svg" />
+                                <TextBlock Text="打开位置" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock VerticalAlignment="Center"
+                               FontSize="11"
+                               Foreground="{StaticResource Brush.TextSubtle}">
+                        双击结果可打开文件，滚动到底部自动加载下一页
+                    </TextBlock>
+                </DockPanel>
+
+                <DataGrid x:Name="ResultsGrid"
+                          Grid.Row="1"
+                          Style="{StaticResource ResultsGridStyle}"
+                          ItemsSource="{Binding Results}"
+                          SelectedItem="{Binding SelectedItem}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          EnableRowVirtualization="True"
+                          EnableColumnVirtualization="True"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.CacheLength="2"
+                          VirtualizingPanel.CacheLengthUnit="Page"
+                          ScrollViewer.CanContentScroll="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.ScrollChanged="ResultsGrid_OnScrollChanged"
+                          PreviewMouseWheel="ResultsGrid_OnPreviewMouseWheel"
+                          PreviewMouseDown="ResultsGrid_OnPreviewMouseDown"
+                          PreviewMouseMove="ResultsGrid_OnPreviewMouseMove"
+                          PreviewMouseUp="ResultsGrid_OnPreviewMouseUp"
+                          LostMouseCapture="ResultsGrid_OnLostMouseCapture"
+                          MouseDoubleClick="ResultsGrid_OnMouseDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="文件名" Width="220" Binding="{Binding Name}" />
+                        <DataGridTextColumn Header="扩展名" Width="80" Binding="{Binding Extension}" />
+                        <DataGridTextColumn Header="大小" Width="100" Binding="{Binding SizeBytes, StringFormat={}{0:N0}}" />
+                        <DataGridTextColumn Header="修改时间(UTC)" Width="180" Binding="{Binding ModifiedUtc, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" />
+                        <DataGridTextColumn Header="路径" Width="640" Binding="{Binding Path}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="4"
+                Style="{StaticResource CardBorderStyle}"
+                Padding="8,6">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource Brush.TextPrimary}" FontSize="12" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" Margin="8,0,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsLoadingMore}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <svg:SvgViewbox Width="12"
+                                        Height="12"
+                                        Margin="0,0,4,0"
+                                        Source="pack://application:,,,/Assets/Icons/loading.svg" />
+                        <TextBlock Text="加载中" Foreground="{StaticResource Brush.TextMuted}" FontSize="11" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <TextBlock Text="已加载: " Foreground="{StaticResource Brush.TextMuted}" FontSize="11" />
+                    <TextBlock Text="{Binding ResultCount}" Margin="0,0,12,0" FontSize="11" FontWeight="SemiBold" />
+                    <TextBlock Text="延迟(ms): " Foreground="{StaticResource Brush.TextMuted}" FontSize="11" />
+                    <TextBlock Text="{Binding QueryLatencyMs, StringFormat={}{0:N0}}" Margin="0,0,12,0" FontSize="11" FontWeight="SemiBold" />
+                    <TextBlock Text="队列: " Foreground="{StaticResource Brush.TextMuted}" FontSize="11" />
+                    <TextBlock Text="{Binding PendingQueueDepth}" Margin="0,0,12,0" FontSize="11" FontWeight="SemiBold" />
+                    <TextBlock Text="Lag(ms): " Foreground="{StaticResource Brush.TextMuted}" FontSize="11" />
+                    <TextBlock Text="{Binding EventLagMs, StringFormat={}{0:N0}}" FontSize="11" FontWeight="SemiBold" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
